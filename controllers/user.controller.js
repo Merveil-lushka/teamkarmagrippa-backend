@@ -1,12 +1,12 @@
 const User = require('../models/User');
-const Counter = require('../models/Counter'); // 👈 Importation du compteur
+const Counter = require('../models/Counter');
 
 const userResponse = (user) => ({
   id: user._id,
   nom: user.nom,
   prenom: user.prenom,
   email: user.email,
-  agentCode: user.agentCode, // 👈 Ajouté
+  agentCode: user.agentCode,
   role: user.role,
   actif: user.actif,
   canPublish: user.canPublish,
@@ -18,7 +18,8 @@ const userResponse = (user) => ({
 
 const createUser = async (req, res, next) => {
   try {
-    const { nom, prenom, email, password, role, canPublish } = req.body;
+    // 👇 On ne récupère plus l'email du tout
+    const { nom, prenom, password, role, canPublish } = req.body;
 
     if (!nom || !prenom || !password || !role) {
       return res.status(400).json({ success: false, error: { message: 'nom, prenom, password et role sont requis', statusCode: 400 } });
@@ -28,12 +29,7 @@ const createUser = async (req, res, next) => {
       return res.status(400).json({ success: false, error: { message: `Rôle invalide`, statusCode: 400 } });
     }
 
-    if (email) {
-      const existing = await User.findOne({ email: String(email).toLowerCase() });
-      if (existing) return res.status(409).json({ success: false, error: { message: 'Cet email est déjà utilisé', statusCode: 409 } });
-    }
-
-    // 👇 GÉNÉRATION DU CODE AGENT
+    // GÉNÉRATION DU CODE AGENT
     const year = new Date().getFullYear();
     const counter = await Counter.findByIdAndUpdate(
       'agent_code', 
@@ -43,9 +39,11 @@ const createUser = async (req, res, next) => {
     const agentCode = `TK${year}${counter.seq.toString().padStart(4, '0')}`;
 
     const user = await User.create({
-      nom, prenom, email: email || undefined, 
-      agentCode, // 👈 Ajouté ici
-      password, role,
+      nom, 
+      prenom, 
+      agentCode,
+      password, 
+      role,
       canPublish: canPublish === true,
       createdBy: req.user._id,
     });

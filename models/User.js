@@ -17,20 +17,17 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: [50, 'Le prénom ne doit pas dépasser 50 caractères'],
     },
-    // 👇 L'email n'est plus obligatoire
+    // 👇 L'email n'est plus unique ni obligatoire
     email: {
       type: String,
-      unique: true,
       sparse: true, 
       lowercase: true,
       trim: true,
-      match: [/^\S+@\S+\.\S+$/, 'Format email invalide'],
     },
     profilePicture: {
       type: String,
       default: null,
     },
-    // 👇 Nouveau champ Code Agent
     agentCode: {
       type: String,
       unique: true,
